@@ -14,11 +14,11 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
 
-  <!-- Google Fonts: Instrument Serif, Inter, JetBrains Mono, Plus Jakarta Sans -->
+  <!-- Google Fonts: Outfit, Playfair Display, IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
 
   <!-- Favicon + CSS -->
   <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png" sizes="48x48">
@@ -112,17 +112,18 @@
   display: block !important;
 }
 .work-item-card .work-thumb-wrap {
-  width: 100% !important;
-  height: 255px !important;
-  aspect-ratio: 4 / 3 !important;
-  border-radius: 0 !important;
+  width: calc(100% - 20px) !important;
+  height: 235px !important;
+  margin: 10px 10px 0 !important;
+  aspect-ratio: 16 / 10 !important;
+  border-radius: 16px !important;
   overflow: hidden !important;
   background: #FAF8F5 !important;
 }
 .work-item-card .work-thumb-img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: fill !important;
+  object-fit: cover !important;
   object-position: center center !important;
   display: block !important;
 }
@@ -361,6 +362,52 @@
   <script src="{% static 'js/dotted-glow.js' %}?v={% now 'U' %}"></script>
   <script src="{% static 'js/wavy-background.js' %}?v={% now 'U' %}"></script>
   <script src="{% static 'js/script.js' %}?v={% now 'U' %}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var kickers = document.querySelectorAll('.section-kicker-pill');
+      var capRows = document.querySelectorAll('.cap-sales-card');
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+
+      if (reducedMotion) {
+        kickers.forEach(function (el) { el.classList.add('is-revealed'); });
+        capRows.forEach(function (el) { el.classList.add('is-revealed'); });
+        return;
+      }
+
+      if (kickers.length) {
+        kickers.forEach(function (el) { el.classList.add('kicker-animate'); });
+        var kickerObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+            } else {
+              entry.target.classList.remove('is-revealed');
+            }
+          });
+        }, { threshold: 0.2, rootMargin: '0px 0px -30px 0px' });
+        kickers.forEach(function (el) { kickerObserver.observe(el); });
+      }
+
+      if (capRows.length) {
+        capRows.forEach(function (el, idx) {
+          el.classList.add('row-animate');
+          el.dataset.stagger = String((idx % 4) * 60);
+        });
+        var rowObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.style.transitionDelay = (entry.target.dataset.stagger || '0') + 'ms';
+              entry.target.classList.add('is-revealed');
+            } else {
+              entry.target.style.transitionDelay = '0ms';
+              entry.target.classList.remove('is-revealed');
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -20px 0px' });
+        capRows.forEach(function (el) { rowObserver.observe(el); });
+      }
+    });
+  </script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

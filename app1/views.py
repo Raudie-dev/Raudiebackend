@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.conf import settings
 from django.core.mail import send_mail
 from .models import Prueba, Servicios, Proyecto, Categoria, Noticia
-from .services_data import get_servicios, get_servicio_by_id, get_servicio_by_slug, get_otros_servicios
+from .services_data import get_servicios, get_servicios_b2b, get_servicios_secundarios, get_servicio_by_id, get_servicio_by_slug, get_otros_servicios
 from django.utils.text import slugify
 from django.http import Http404
 
@@ -20,8 +20,9 @@ def index(request):
     if socio in ['si', 'no']:
         pruebas = pruebas.filter(socio=(socio == 'si'))
 
-    # Obtener servicios oficiales definidos en código (no modificables desde el panel)
-    servicios = get_servicios()
+    # Obtener servicios B2B principales y paquetes secundarios ("Ver más")
+    servicios = get_servicios_b2b()
+    servicios_secundarios = get_servicios_secundarios()
 
     # Obtener últimos 6 proyectos y categorías
     proyectos = Proyecto.objects.all().order_by('-fecha', '-id')[:6]
@@ -57,6 +58,7 @@ def index(request):
         'busqueda': busqueda,
         'socio': socio,
         'servicios': servicios,
+        'servicios_secundarios': servicios_secundarios,
         'proyectos': proyectos,
         'categorias': categorias,
         'noticias': noticias,
