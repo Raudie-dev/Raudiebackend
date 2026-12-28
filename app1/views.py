@@ -7,6 +7,20 @@ from .services_data import get_servicios, get_servicios_b2b, get_servicios_secun
 from django.utils.text import slugify
 from django.http import Http404
 
+def _limpiar_saltos(texto):
+    """Convierte secuencias literales \\u000D\\u000A guardadas por escapejs en saltos de línea reales."""
+    if not texto:
+        return texto
+    return (
+        texto.replace('\\u000D\\u000A', '\n')
+        .replace('\\u000d\\u000a', '\n')
+        .replace('\\u000A', '\n')
+        .replace('\\u000a', '\n')
+        .replace('\\u000D', '\n')
+        .replace('\\u000d', '\n')
+    )
+
+
 # Create your views here.
 def index(request):
     # Obtener parámetros de búsqueda y filtro
@@ -25,7 +39,9 @@ def index(request):
     servicios_secundarios = get_servicios_secundarios()
 
     # Obtener últimos 6 proyectos y categorías
-    proyectos = Proyecto.objects.all().order_by('-fecha', '-id')[:6]
+    proyectos = list(Proyecto.objects.all().order_by('-fecha', '-id')[:6])
+    for p in proyectos:
+        p.descripcion = _limpiar_saltos(p.descripcion)
     categorias = Categoria.objects.all()
 
     # Obtener últimas noticias (3 para el grid editorial del index)
@@ -122,6 +138,8 @@ def proyecto_detalle(request, proyecto_ref):
         if not proyecto:
             raise Http404('Proyecto no encontrado')
 
+    proyecto.descripcion = _limpiar_saltos(proyecto.descripcion)
+
     proyectos_relacionados = Proyecto.objects.exclude(pk=proyecto.pk).order_by('-fecha', '-id')[:3]
     return render(request, 'proyecto_detalle.html', {
         'proyecto': proyecto,
@@ -129,7 +147,9 @@ def proyecto_detalle(request, proyecto_ref):
     })
 
 def proyectos(request):
-    proyectos = Proyecto.objects.all().order_by('-fecha', '-id')
+    proyectos = list(Proyecto.objects.all().order_by('-fecha', '-id'))
+    for p in proyectos:
+        p.descripcion = _limpiar_saltos(p.descripcion)
     categorias = Categoria.objects.all()
     return render(request, 'proyectos.html', {'proyectos': proyectos, 'categorias': categorias})
 

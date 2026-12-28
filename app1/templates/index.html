@@ -1041,7 +1041,7 @@
               </div>
 
               <div class="modal-desc-text">
-                <p>{{ p.descripcion }}</p>
+                <p>{{ p.descripcion|linebreaksbr }}</p>
                 {% if p.caracteristicas %}
                   <ul style="margin: 10px 0 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 5px;">
                     {% for feat in p.caracteristicas|slice:":3" %}

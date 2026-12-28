@@ -45,25 +45,28 @@
 }
 .detail-main-img-container {
   width: 100% !important;
-  aspect-ratio: 4 / 3 !important;
+  aspect-ratio: 16 / 10 !important;
   height: auto !important;
-  max-height: 560px !important;
-  border-radius: 24px !important;
+  min-height: 0 !important;
+  max-height: 540px !important;
+  border-radius: 20px !important;
   overflow: hidden !important;
   background: #FAF8F5 !important;
+  padding: 8px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 .modal-main-img-box {
   width: 100% !important;
-  aspect-ratio: 4 / 3 !important;
+  aspect-ratio: 16 / 10 !important;
   height: auto !important;
-  min-height: 300px !important;
+  min-height: 0 !important;
   max-height: 460px !important;
-  border-radius: 22px !important;
+  border-radius: 20px !important;
   overflow: hidden !important;
   background: #FAF8F5 !important;
+  padding: 8px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -72,10 +75,10 @@
 .detail-main-img {
   width: 100% !important;
   height: 100% !important;
-  object-fit: fill !important;
+  object-fit: contain !important;
   object-position: center center !important;
   display: block !important;
-  border-radius: 22px !important;
+  border-radius: 14px !important;
   transition: transform 0.35s ease, opacity 0.25s ease !important;
 }
 .detail-thumbs-strip,
@@ -109,7 +112,23 @@
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+  object-position: top center !important;
   display: block !important;
+}
+@media (max-width: 640px) {
+  .modal-main-img-box,
+  .detail-main-img-container {
+    aspect-ratio: 16 / 10 !important;
+    min-height: 0 !important;
+    padding: 4px !important;
+    border-radius: 14px !important;
+  }
+  .modal-thumbs-row .thumb-box,
+  .detail-thumbs-strip .detail-thumb-btn {
+    width: 64px !important;
+    height: 46px !important;
+    border-radius: 10px !important;
+  }
 }
 .work-item-card .work-thumb-wrap {
   width: calc(100% - 20px) !important;
@@ -357,6 +376,17 @@
     </div>
   </footer>
 
+  <!-- Floating WhatsApp Button + Quick Notification (Visible on Scroll) -->
+  <div class="floating-wa-wrap" id="floatingWaWrap" aria-hidden="true">
+    <a href="https://wa.me/5491172341870" target="_blank" rel="noopener noreferrer" class="floating-wa-notif" id="floatingWaNotif">
+      <span class="wa-notif-dot-pulse" aria-hidden="true"></span>
+      <span>¡Contáctanos!</span>
+    </a>
+    <a href="https://wa.me/5491172341870" target="_blank" rel="noopener noreferrer" class="floating-wa-btn" aria-label="Contáctanos por WhatsApp">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+  </div>
+
   <!-- Scripts -->
   <script src="{% static 'js/i18n.js' %}?v={% now 'U' %}"></script>
   <script src="{% static 'js/dotted-glow.js' %}?v={% now 'U' %}"></script>
@@ -386,6 +416,40 @@
           });
         }, { threshold: 0.2, rootMargin: '0px 0px -30px 0px' });
         kickers.forEach(function (el) { kickerObserver.observe(el); });
+      }
+
+      // Floating WhatsApp button + fleeting "¡Contáctanos!" notification on scroll
+      var floatingWa = document.getElementById('floatingWaWrap');
+      var floatingWaNotif = document.getElementById('floatingWaNotif');
+      if (floatingWa) {
+        var notifTimer = null;
+        var hideNotifTimer = null;
+        var updateFloatingWa = function () {
+          var threshold = document.getElementById('hero') ? 340 : 120;
+          var shouldShow = window.scrollY > threshold;
+          if (shouldShow && !floatingWa.classList.contains('is-visible')) {
+            floatingWa.classList.add('is-visible');
+            floatingWa.setAttribute('aria-hidden', 'false');
+            if (floatingWaNotif) {
+              clearTimeout(notifTimer);
+              clearTimeout(hideNotifTimer);
+              notifTimer = setTimeout(function () {
+                floatingWaNotif.classList.add('is-popped');
+                hideNotifTimer = setTimeout(function () {
+                  floatingWaNotif.classList.remove('is-popped');
+                }, 3500);
+              }, 450);
+            }
+          } else if (!shouldShow && floatingWa.classList.contains('is-visible')) {
+            clearTimeout(notifTimer);
+            clearTimeout(hideNotifTimer);
+            floatingWa.classList.remove('is-visible');
+            floatingWa.setAttribute('aria-hidden', 'true');
+            if (floatingWaNotif) floatingWaNotif.classList.remove('is-popped');
+          }
+        };
+        window.addEventListener('scroll', updateFloatingWa, { passive: true });
+        updateFloatingWa();
       }
 
       if (capRows.length) {
